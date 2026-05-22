@@ -34,7 +34,7 @@ export function SearchBar({ className }: { className?: string }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search sarees, lehengas..."
-          className="w-full rounded-full border border-stone-200 bg-white/80 py-2.5 pl-10 pr-4 text-sm text-stone-800 outline-none transition-all placeholder:text-stone-400 focus:border-rose-300 focus:ring-2 focus:ring-rose-100"
+          className="w-full rounded-full border border-[var(--border)] bg-[var(--surface)]/90 py-2.5 pl-10 pr-4 text-sm text-[var(--foreground)] outline-none transition-all placeholder:text-[var(--foreground-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)]"
         />
       </div>
     </form>

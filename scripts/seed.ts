@@ -29,7 +29,11 @@ async function main() {
   }
 
   const { seedProductsIfEmpty } = await import("../src/lib/db/products");
+  const { seedCmsIfEmpty } = await import("../src/lib/cms/seed");
   const { ensureAdminUser } = await import("../src/lib/db/users");
+
+  const cms = await seedCmsIfEmpty();
+  console.log(cms.message);
 
   const result = await seedProductsIfEmpty();
   console.log(result.message, `(${result.count} products)`);
@@ -37,7 +41,8 @@ async function main() {
   const adminEmail = "admin@kaurelegence.com";
   const hashed = await bcrypt.hash("Admin@12345", 12);
   await ensureAdminUser(adminEmail, hashed);
-  console.log("Admin ready: admin@kaurelegence.com / Admin@12345");
+  console.log("Legacy store login: admin@kaurelegence.com / Admin@12345");
+  console.log("Supabase admin: run npm run reset-admin then sign in at /admin/login");
 
   console.log("Done");
 }

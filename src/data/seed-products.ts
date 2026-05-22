@@ -1,5 +1,6 @@
 import type { Category } from "@/types";
 import { slugify } from "@/lib/utils";
+import { STOCK_IMAGES } from "@/data/stock-images";
 
 interface SeedProduct {
   name: string;
@@ -20,8 +21,7 @@ const seedList: SeedProduct[] = [
     price: 18999,
     compareAtPrice: 24999,
     category: "sarees",
-    image:
-      "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80",
+    image: STOCK_IMAGES.saree,
     fabric: "Pure Silk",
     featured: true,
   },
@@ -31,8 +31,7 @@ const seedList: SeedProduct[] = [
       "Lightweight organza saree in soft blush pink with floral embroidery. Ethereal drape for summer soirées.",
     price: 12499,
     category: "sarees",
-    image:
-      "https://images.unsplash.com/photo-1583292650898-7d22cd27cc6b?w=800&q=80",
+    image: STOCK_IMAGES.portrait1,
     fabric: "Organza",
     featured: true,
   },
@@ -43,8 +42,7 @@ const seedList: SeedProduct[] = [
     price: 15999,
     compareAtPrice: 19999,
     category: "suits",
-    image:
-      "https://images.unsplash.com/photo-1595777457583-95e059d58199?w=800&q=80",
+    image: STOCK_IMAGES.suit,
     fabric: "Velvet & Silk",
     featured: true,
   },
@@ -54,8 +52,7 @@ const seedList: SeedProduct[] = [
       "Elegant sharara suit in champagne georgette with mirror work yoke. Contemporary ethnic luxury.",
     price: 13999,
     category: "suits",
-    image:
-      "https://images.unsplash.com/photo-1617627143750-d86bc21e3367?w=800&q=80",
+    image: STOCK_IMAGES.portrait2,
     fabric: "Georgette",
   },
   {
@@ -64,8 +61,7 @@ const seedList: SeedProduct[] = [
       "Straight-cut kurti with rose gold thread embroidery and pearl accents. Office-to-evening versatility.",
     price: 4499,
     category: "kurtis",
-    image:
-      "https://images.unsplash.com/photo-1617627143750-d86bc21e3367?w=800&q=80",
+    image: STOCK_IMAGES.kurti,
     fabric: "Cotton Silk",
   },
   {
@@ -75,8 +71,7 @@ const seedList: SeedProduct[] = [
     price: 3299,
     compareAtPrice: 4299,
     category: "kurtis",
-    image:
-      "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=800&q=80",
+    image: STOCK_IMAGES.lehenga,
     fabric: "Cotton",
     featured: true,
   },
@@ -87,8 +82,7 @@ const seedList: SeedProduct[] = [
     price: 89999,
     compareAtPrice: 119999,
     category: "lehengas",
-    image:
-      "https://images.unsplash.com/photo-1606800052052-a08af8348e18?w=800&q=80",
+    image: STOCK_IMAGES.lehenga,
     fabric: "Net & Silk",
     featured: true,
   },
@@ -98,8 +92,7 @@ const seedList: SeedProduct[] = [
       "Semi-stitched lehenga with floral print skirt and embroidered blouse. Sangeet-ready charm.",
     price: 34999,
     category: "lehengas",
-    image:
-      "https://images.unsplash.com/photo-1583292650898-7d22cd27cc6b?w=800&q=80",
+    image: STOCK_IMAGES.portrait3,
     fabric: "Georgette",
   },
   {
@@ -108,8 +101,7 @@ const seedList: SeedProduct[] = [
       "Tissue silk dupatta with gold zari weave. Elevates any kurta or lehenga instantly.",
     price: 5999,
     category: "dupattas",
-    image:
-      "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80",
+    image: STOCK_IMAGES.saree,
     fabric: "Tissue Silk",
   },
   {
@@ -119,8 +111,7 @@ const seedList: SeedProduct[] = [
     price: 3999,
     compareAtPrice: 4999,
     category: "dupattas",
-    image:
-      "https://images.unsplash.com/photo-1595777457583-95e059d58199?w=800&q=80",
+    image: STOCK_IMAGES.dupatta,
     fabric: "Chiffon",
     featured: true,
   },

@@ -17,12 +17,15 @@ declare global {
 interface RazorpayCheckoutProps {
   items: CartItem[];
   shippingAddress: Address;
+  /** Return false to block payment (e.g. invalid address) */
+  onBeforePay?: () => boolean;
   onSuccess: (orderId: string) => void;
 }
 
 export function RazorpayCheckout({
   items,
   shippingAddress,
+  onBeforePay,
   onSuccess,
 }: RazorpayCheckoutProps) {
   const [loading, setLoading] = useState(false);
@@ -30,8 +33,13 @@ export function RazorpayCheckout({
   const clearCart = useCartStore((s) => s.clearCart);
 
   const handlePay = async () => {
-    setLoading(true);
     setError("");
+
+    if (onBeforePay && !onBeforePay()) {
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const orderRes = await fetch("/api/orders", {

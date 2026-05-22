@@ -1,7 +1,5 @@
 import { listProducts, getProductBySlug } from "@/lib/db/products";
 import type { Product, ProductFilters } from "@/types";
-import type { Category } from "@/types";
-
 export async function fetchProducts(
   filters: ProductFilters = {}
 ): Promise<Product[]> {
@@ -22,18 +20,10 @@ export function parseProductFilters(
     return typeof v === "string" ? v : undefined;
   };
 
-  const category = get("category") as Category | undefined;
-  const validCategories = [
-    "sarees",
-    "suits",
-    "kurtis",
-    "lehengas",
-    "dupattas",
-  ] as const;
+  const category = get("category");
 
   return {
-    category:
-      category && validCategories.includes(category) ? category : undefined,
+    category: category || undefined,
     search: get("search"),
     minPrice: get("minPrice") ? Number(get("minPrice")) : undefined,
     maxPrice: get("maxPrice") ? Number(get("maxPrice")) : undefined,

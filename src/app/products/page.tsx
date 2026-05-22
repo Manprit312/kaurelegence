@@ -3,6 +3,8 @@ import { ProductGrid } from "@/components/product/ProductGrid";
 import { ProductFilters } from "@/components/product/ProductFilters";
 import { fetchProducts, parseProductFilters } from "@/lib/products";
 import { CATEGORY_LABELS, type Category, type Product } from "@/types";
+import { ProductsPageHeader } from "@/components/products/ProductsPageHeader";
+import { LotusMandala } from "@/components/illustrations";
 
 interface ProductsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,22 +28,22 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       : "All Products";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <p className="text-xs uppercase tracking-[0.3em] text-rose-400">Shop</p>
-        <h1 className="mt-2 font-serif text-3xl text-stone-800 sm:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-2 text-sm text-stone-600">
-          {products.length} piece{products.length !== 1 ? "s" : ""}
-        </p>
+    <div className="relative mx-auto max-w-7xl overflow-x-hidden px-4 py-10 sm:px-6 lg:px-8">
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-40 overflow-hidden opacity-15 lg:block">
+        <div className="absolute right-0 top-32">
+          <LotusMandala className="w-36" />
+        </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+      <ProductsPageHeader title={title} count={products.length} />
+
+      <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-stone-100" />}>
           <ProductFilters />
         </Suspense>
-        <ProductGrid products={products} />
+        <div className="min-w-0 overflow-hidden">
+          <ProductGrid products={products} />
+        </div>
       </div>
     </div>
   );

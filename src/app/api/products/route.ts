@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { listProducts, createProduct, buildProductInsert } from "@/lib/db/products";
-import { getSession } from "@/lib/auth";
+import { isAdminRequest } from "@/lib/admin/api-auth";
 import { productSchema, formatValidationErrors } from "@/lib/validators";
 import type { ProductFilters } from "@/types";
 
@@ -33,8 +33,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -67,6 +66,7 @@ export async function POST(request: Request) {
         featured: data.featured,
         inStock: data.inStock,
         tags: data.tags,
+        inventoryQuantity: data.inventoryQuantity,
       })
     );
 

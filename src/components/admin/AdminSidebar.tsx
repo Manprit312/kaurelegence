@@ -10,11 +10,20 @@ import {
   Plus,
   ExternalLink,
   LogOut,
+  PanelTop,
+  PanelBottom,
+  Home,
+  Tags,
 } from "lucide-react";
+import { adminSignOutAction } from "@/app/actions/admin-auth";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/cms/header", label: "Header", icon: PanelTop },
+  { href: "/admin/cms/footer", label: "Footer", icon: PanelBottom },
+  { href: "/admin/cms/homepage", label: "Homepage", icon: Home },
+  { href: "/admin/cms/categories", label: "Categories", icon: Tags },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/products/new", label: "Add Product", icon: Plus },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
@@ -36,9 +45,8 @@ function isNavActive(href: string, pathname: string): boolean {
 export function AdminSidebar() {
   const pathname = usePathname();
 
-  const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.location.href = "/login";
+  const handleLogout = () => {
+    void adminSignOutAction();
   };
 
   return (

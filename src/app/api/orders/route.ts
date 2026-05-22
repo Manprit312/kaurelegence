@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { listOrders, createOrder } from "@/lib/db/orders";
 import { getSession } from "@/lib/auth";
-import { checkoutSchema } from "@/lib/validators";
+import { checkoutSchema, formatValidationErrors } from "@/lib/validators";
 import { generateOrderNumber } from "@/lib/utils";
 
 const SHIPPING = 99;
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const parsed = checkoutSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.flatten() },
+        { error: formatValidationErrors(parsed.error.flatten()) },
         { status: 400 }
       );
     }

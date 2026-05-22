@@ -1,3 +1,4 @@
+/** Legacy slugs — prefer categories from Supabase CMS */
 export const CATEGORIES = [
   "sarees",
   "suits",
@@ -6,9 +7,12 @@ export const CATEGORIES = [
   "dupattas",
 ] as const;
 
-export type Category = (typeof CATEGORIES)[number];
+export type ProductCategorySlug = (typeof CATEGORIES)[number] | string;
 
-export const CATEGORY_LABELS: Record<Category, string> = {
+/** @deprecated Prefer Category from @/types/cms for CMS-driven categories */
+export type Category = ProductCategorySlug;
+
+export const CATEGORY_LABELS: Record<string, string> = {
   sarees: "Sarees",
   suits: "Suits",
   kurtis: "Kurtis",
@@ -36,7 +40,9 @@ export interface Product {
   description: string;
   price: number;
   compareAtPrice?: number;
-  category: Category;
+  category: string;
+  categoryId?: string;
+  inventoryQuantity?: number;
   images: ProductImage[];
   sizes: string[];
   colors: string[];
@@ -108,7 +114,7 @@ export interface Order {
 }
 
 export interface ProductFilters {
-  category?: Category;
+  category?: string;
   search?: string;
   minPrice?: number;
   maxPrice?: number;

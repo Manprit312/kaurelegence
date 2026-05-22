@@ -80,11 +80,7 @@ export function PremiumFooter() {
                     Size Guide
                   </a>
                 </li>
-                <li>
-                  <a href="#" className="hover:text-[#b76e79]">
-                    Returns
-                  </a>
-                </li>
+                
               </ul>
             </div>
             <div>

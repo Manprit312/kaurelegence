@@ -5,14 +5,17 @@
   "scripts": {
     "dev": "next dev",
     "clean": "rm -rf .next",
+    "dev:clean": "npm run clean && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "seed": "npx tsx scripts/seed.ts",
+    "seed:cms": "npx tsx -e \"import('./src/lib/cms/seed').then(m=>m.seedCmsIfEmpty().then(console.log))\"",
     "db:check": "npx tsx scripts/check-db.ts",
     "reset-admin": "npx tsx scripts/reset-admin.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.1",
     "bcryptjs": "^3.0.3",
     "cookie": "^1.1.1",

@@ -11,7 +11,9 @@ export function mapProduct(row: DbProduct): Product {
     compareAtPrice: row.compare_at_price
       ? Number(row.compare_at_price)
       : undefined,
-    category: row.category as Product["category"],
+    category: row.category,
+    categoryId: row.category_id ?? undefined,
+    inventoryQuantity: row.inventory_quantity ?? 0,
     images: row.images ?? [],
     sizes: row.sizes ?? [],
     colors: row.colors ?? [],
@@ -28,7 +30,7 @@ export function mapProduct(row: DbProduct): Product {
 export function mapOrder(row: DbOrder): Order {
   return {
     _id: row.id,
-    userId: row.user_id,
+    userId: row.user_id ?? row.profile_id ?? "",
     orderNumber: row.order_number,
     items: row.items,
     subtotal: Number(row.subtotal),

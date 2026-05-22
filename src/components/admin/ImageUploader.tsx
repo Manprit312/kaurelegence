@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useRef } from "react";
+import { useId, useState, useRef } from "react";
 import { Upload, X, Link as LinkIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProductImage } from "@/types";
@@ -10,13 +10,17 @@ interface ImageUploaderProps {
   images: ProductImage[];
   onChange: (images: ProductImage[]) => void;
   productName?: string;
+  /** When 1, each upload replaces the image instead of appending */
+  maxImages?: number;
 }
 
 export function ImageUploader({
   images,
   onChange,
   productName = "Product",
+  maxImages,
 }: ImageUploaderProps) {
+  const inputId = useId();
   const [uploading, setUploading] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState("");
@@ -39,7 +43,11 @@ export function ImageUploader({
         url,
         alt: productName,
       }));
-      onChange([...images, ...newImages]);
+      if (maxImages === 1) {
+        onChange(newImages.slice(0, 1));
+      } else {
+        onChange([...images, ...newImages].slice(0, maxImages ?? Infinity));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -53,7 +61,11 @@ export function ImageUploader({
     if (!url) return;
     try {
       new URL(url);
-      onChange([...images, { url, alt: productName }]);
+      if (maxImages === 1) {
+        onChange([{ url, alt: productName }]);
+      } else {
+        onChange([...images, { url, alt: productName }].slice(0, maxImages ?? Infinity));
+      }
       setUrlInput("");
       setError("");
     } catch {
@@ -96,13 +108,13 @@ export function ImageUploader({
           ref={inputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
-          multiple
+          multiple={maxImages !== 1}
           className="sr-only"
-          id="product-images"
+          id={inputId}
           onChange={(e) => handleFiles(e.target.files)}
         />
         <label
-          htmlFor="product-images"
+          htmlFor={inputId}
           className="flex cursor-pointer flex-col items-center gap-2 text-center"
         >
           {uploading ? (

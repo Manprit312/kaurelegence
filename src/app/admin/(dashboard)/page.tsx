@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { getSalesAnalytics } from "@/lib/db/analytics";
+import { getVisitorAnalytics } from "@/lib/db/visits";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminStats } from "@/components/admin/AdminStats";
 import { SalesChart } from "@/components/admin/SalesChart";
+import { VisitorChart } from "@/components/admin/VisitorChart";
+import { VisitorStats } from "@/components/admin/VisitorStats";
 import { SeedButton } from "@/components/admin/SeedButton";
 import { formatPrice } from "@/lib/utils";
 
 export default async function AdminDashboardPage() {
-  const analytics = await getSalesAnalytics();
+  const [analytics, visitors] = await Promise.all([
+    getSalesAnalytics(),
+    getVisitorAnalytics(),
+  ]);
 
   return (
     <>
@@ -23,6 +29,24 @@ export default async function AdminDashboardPage() {
         totalProducts={analytics.totalProducts}
         pendingOrders={analytics.pendingOrders}
       />
+
+      <section className="mt-10">
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-stone-800">
+          Store traffic
+        </h2>
+        <p className="mt-1 text-sm text-stone-500">
+          Unique visitors and page views on the public storefront (admin pages are
+          not counted).
+        </p>
+        <div className="mt-4">
+          <VisitorStats
+            uniqueVisitors={visitors.uniqueVisitors}
+            totalPageViews={visitors.totalPageViews}
+            uniqueVisitorsToday={visitors.uniqueVisitorsToday}
+            pageViewsToday={visitors.pageViewsToday}
+          />
+        </div>
+      </section>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-stone-200 bg-white p-6">
@@ -58,6 +82,49 @@ export default async function AdminDashboardPage() {
               <dd className="font-medium">{analytics.totalProducts}</dd>
             </div>
           </dl>
+        </section>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-stone-800">
+            Traffic (last 7 days)
+          </h2>
+          <p className="mt-1 text-xs text-stone-500">
+            {visitors.uniqueVisitorsLast7Days} unique visitors ·{" "}
+            {visitors.pageViewsLast7Days} page views
+          </p>
+          <div className="mt-6">
+            <VisitorChart data={visitors.visitsByDay} />
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-stone-800">
+            Top pages
+          </h2>
+          {visitors.topPages.length === 0 ? (
+            <p className="mt-6 text-sm text-stone-500">No page data yet.</p>
+          ) : (
+            <ol className="mt-6 space-y-3">
+              {visitors.topPages.map((page, index) => (
+                <li
+                  key={page.path}
+                  className="flex items-center justify-between gap-4 border-b border-stone-50 pb-3 last:border-0"
+                >
+                  <span className="min-w-0 truncate text-sm text-stone-700">
+                    <span className="mr-2 font-medium text-stone-400">
+                      {index + 1}.
+                    </span>
+                    {page.path}
+                  </span>
+                  <span className="shrink-0 text-sm font-medium text-stone-800">
+                    {page.views}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       </div>
 

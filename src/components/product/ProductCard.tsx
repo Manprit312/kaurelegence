@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, ShoppingBag, Check } from "lucide-react";
+import { WhatsAppProductInquiry } from "./WhatsAppProductInquiry";
 import { motion } from "framer-motion";
 import type { Product } from "@/types";
 import { formatPrice, cn } from "@/lib/utils";
@@ -89,10 +90,14 @@ export function ProductCard({
   const Wrapper = animate ? motion.article : "article";
   const wrapperProps = animate
     ? {
-        initial: { opacity: 0, y: 12 },
+        initial: { opacity: 0, y: 20 },
         whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true },
-        transition: { delay: index * 0.05, duration: 0.45 },
+        viewport: { once: true, margin: "-20px" },
+        transition: {
+          delay: index * 0.06,
+          duration: 0.5,
+          ease: [0.22, 1, 0.36, 1] as const,
+        },
       }
     : {};
 
@@ -100,15 +105,14 @@ export function ProductCard({
     <Wrapper
       {...wrapperProps}
       className={cn(
-        "group flex h-full flex-col",
+        "group flex h-full min-w-0 w-full flex-col overflow-hidden",
         className
       )}
     >
       <div
         className={cn(
-          "relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone-100 sm:rounded-3xl",
-          "shadow-sm ring-1 ring-stone-200/50",
-          "transition-shadow duration-300 group-hover:shadow-lg group-hover:ring-stone-300/60"
+          "card-lift relative aspect-[3/4] overflow-hidden rounded-[1.5rem] bg-[var(--background-deep)] sm:rounded-[1.75rem]",
+          "shadow-[var(--shadow-soft)] ring-1 ring-[var(--border)]"
         )}
       >
         <Link
@@ -122,7 +126,7 @@ export function ProductCard({
               src={image.url}
               alt={image.alt || product.name}
               fill
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             />
           ) : (
@@ -135,7 +139,7 @@ export function ProductCard({
         {/* Hover overlay — desktop */}
         <div
           className={cn(
-            "pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-900/50 via-stone-900/10 to-transparent",
+            "pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--foreground)]/55 via-[var(--foreground)]/10 to-transparent",
             "opacity-0 transition-opacity duration-300 group-hover:opacity-100",
             "hidden sm:block"
           )}
@@ -145,7 +149,7 @@ export function ProductCard({
         {/* Discount badge */}
         {onSale && discountPercent != null ? (
           <div className="absolute left-2 top-2 z-10 sm:left-3 sm:top-3">
-            <span className="inline-flex rounded-full bg-[#b76e79] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm">
+            <span className="inline-flex rounded-full bg-[var(--accent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm">
               {discountPercent}% off
             </span>
           </div>
@@ -158,8 +162,8 @@ export function ProductCard({
           className={cn(
             "absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full sm:right-3 sm:top-3 sm:h-11 sm:w-11",
             "bg-white/95 shadow-sm backdrop-blur-sm transition-all",
-            "hover:scale-105 hover:bg-[#fce7f3] active:scale-95",
-            isWishlisted && "bg-[#fce7f3]"
+            "hover:scale-105 hover:bg-[var(--accent-soft)] active:scale-95",
+            isWishlisted && "bg-[var(--accent-soft)]"
           )}
           aria-label={
             isWishlisted ? "Remove from wishlist" : "Add to wishlist"
@@ -170,8 +174,8 @@ export function ProductCard({
             className={cn(
               "h-4 w-4 transition-colors sm:h-[18px] sm:w-[18px]",
               isWishlisted
-                ? "fill-[#b76e79] text-[#b76e79]"
-                : "text-stone-600"
+                ? "fill-[var(--accent)] text-[var(--accent)]"
+                : "text-[var(--foreground-muted)]"
             )}
             strokeWidth={1.5}
           />
@@ -181,10 +185,10 @@ export function ProductCard({
         {showAddToCart ? (
           <div
             className={cn(
-              "absolute bottom-0 left-0 right-0 z-10 p-3",
+              "absolute bottom-0 left-0 right-0 z-10 flex flex-col gap-2 p-3",
               "translate-y-full opacity-0 transition-all duration-300",
               "group-hover:translate-y-0 group-hover:opacity-100",
-              "hidden sm:block"
+              "hidden sm:flex"
             )}
           >
             <button
@@ -192,10 +196,10 @@ export function ProductCard({
               onClick={handleAddToCart}
               disabled={!product.inStock}
               className={cn(
-                "flex w-full min-h-[44px] items-center justify-center gap-2 rounded-full text-xs font-medium uppercase tracking-[0.15em] transition-colors",
+                "flex w-full min-h-[40px] items-center justify-center gap-1.5 rounded-full px-2 text-[10px] font-semibold transition-colors sm:text-xs",
                 added
                   ? "bg-emerald-600 text-white"
-                  : "bg-white text-stone-900 hover:bg-stone-900 hover:text-white",
+                  : "bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--foreground)] hover:text-white",
                 !product.inStock && "cursor-not-allowed opacity-60"
               )}
               aria-live="polite"
@@ -208,10 +212,18 @@ export function ProductCard({
               ) : (
                 <>
                   <ShoppingBag className="h-4 w-4" aria-hidden />
-                  {product.inStock ? "Add to bag" : "Out of stock"}
+                  <span className="truncate">
+                    {product.inStock ? "Add bag" : "Sold out"}
+                  </span>
                 </>
               )}
             </button>
+            <WhatsAppProductInquiry
+              name={product.name}
+              slug={product.slug}
+              price={product.price}
+              variant="card"
+            />
           </div>
         ) : null}
 
@@ -223,57 +235,66 @@ export function ProductCard({
       </div>
 
       {/* Product info */}
-      <div className="mt-3 flex flex-1 flex-col px-0.5">
+      <div className="mt-3 flex min-w-0 flex-1 flex-col px-0.5">
         {showCategory ? (
-          <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">
+          <p className="truncate text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--foreground-muted)]">
             {product.category}
           </p>
         ) : null}
 
         <Link href={`/products/${product.slug}`} className="mt-1 flex-1">
-          <h3 className="font-medium leading-snug text-stone-800 transition-colors line-clamp-2 group-hover:text-[#b76e79] sm:text-[15px]">
+          <h3 className="line-clamp-2 text-sm font-medium leading-snug text-[var(--foreground)] transition-colors group-hover:text-[var(--accent)] sm:text-[15px]">
             {product.name}
           </h3>
         </Link>
 
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-sm font-semibold text-stone-900 sm:text-base">
+        <div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-0.5">
+          <span className="text-xs font-semibold text-[var(--foreground)] sm:text-sm md:text-base">
             {formatPrice(product.price)}
           </span>
           {onSale && product.compareAtPrice ? (
-            <span className="text-xs text-stone-400 line-through">
+            <span className="text-[10px] text-stone-400 line-through sm:text-xs">
               {formatPrice(product.compareAtPrice)}
             </span>
           ) : null}
         </div>
 
-        {/* Add to cart — always visible on mobile */}
         {showAddToCart ? (
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!product.inStock}
-            className={cn(
-              "mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border text-xs font-medium uppercase tracking-[0.12em] transition-all sm:hidden",
-              added
-                ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                : "border-stone-200 bg-white text-stone-800 active:bg-stone-100",
-              !product.inStock && "cursor-not-allowed opacity-50"
-            )}
-            aria-live="polite"
-          >
-            {added ? (
-              <>
-                <Check className="h-4 w-4" aria-hidden />
-                Added to bag
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="h-4 w-4" aria-hidden />
-                {product.inStock ? "Add to bag" : "Out of stock"}
-              </>
-            )}
-          </button>
+          <div className="mt-2.5 flex min-w-0 flex-col gap-1.5 sm:hidden">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!product.inStock}
+              className={cn(
+                "flex min-h-[36px] w-full max-w-full items-center justify-center gap-1 rounded-full border px-2 py-2 text-[10px] font-semibold transition-all",
+                added
+                  ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                  : "border-stone-200 bg-white text-stone-800 active:bg-stone-100",
+                !product.inStock && "cursor-not-allowed opacity-50"
+              )}
+              aria-live="polite"
+            >
+              {added ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">Added</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">
+                    {product.inStock ? "Add bag" : "Sold out"}
+                  </span>
+                </>
+              )}
+            </button>
+            <WhatsAppProductInquiry
+              name={product.name}
+              slug={product.slug}
+              price={product.price}
+              variant="card"
+            />
+          </div>
         ) : null}
       </div>
     </Wrapper>

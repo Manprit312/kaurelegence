@@ -69,6 +69,7 @@ async function main() {
   });
 
   const tables = ["products", "users", "orders"] as const;
+  const optionalTables = ["site_visits"] as const;
   let schemaOk = true;
   let totalRows = 0;
   let apiReachable = false;
@@ -98,6 +99,26 @@ async function main() {
     const rows = count ?? data?.length ?? 0;
     totalRows += rows;
     console.log(`   ✅ ${table}: exists (${rows} rows)`);
+  }
+
+  for (const table of optionalTables) {
+    const { error, count } = await supabase
+      .from(table)
+      .select("id", { count: "exact" })
+      .limit(1);
+
+    if (error) {
+      if (isMissingTableError(error.message)) {
+        console.log(
+          `   ⚠️  ${table}: not created (run supabase/site-visits.sql for traffic analytics)`
+        );
+      } else {
+        console.log(`   ⚠️  ${table}: ${error.message}`);
+      }
+      continue;
+    }
+
+    console.log(`   ✅ ${table}: exists (${count ?? 0} rows)`);
   }
 
   if (apiReachable) {

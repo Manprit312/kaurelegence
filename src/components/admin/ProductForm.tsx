@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import { ImageUploader } from "./ImageUploader";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { CATEGORY_LABELS, CATEGORIES, type Category, type Product } from "@/types";
+import type { Product } from "@/types";
+import type { Category } from "@/types/cms";
 
 export interface ProductFormValues {
   name: string;
   description: string;
   price: number;
   compareAtPrice?: number;
-  category: Category;
+  category: string;
+  inventoryQuantity?: number;
   images: Product["images"];
   sizes: string[];
   colors: string[];
@@ -26,6 +28,7 @@ interface ProductFormProps {
   initial?: Partial<ProductFormValues>;
   productId?: string;
   mode: "create" | "edit";
+  categories?: Category[];
 }
 
 const defaultValues: ProductFormValues = {
@@ -42,7 +45,12 @@ const defaultValues: ProductFormValues = {
   tags: [],
 };
 
-export function ProductForm({ initial, productId, mode }: ProductFormProps) {
+export function ProductForm({
+  initial,
+  productId,
+  mode,
+  categories = [],
+}: ProductFormProps) {
   const router = useRouter();
   const [values, setValues] = useState<ProductFormValues>({
     ...defaultValues,
@@ -94,6 +102,7 @@ export function ProductForm({ initial, productId, mode }: ProductFormProps) {
       description,
       price,
       category: values.category,
+      inventoryQuantity: values.inventoryQuantity ?? 0,
       images: values.images,
       sizes: sizesText.split(",").map((s) => s.trim()).filter(Boolean),
       colors: colorsText.split(",").map((c) => c.trim()).filter(Boolean),
@@ -201,16 +210,20 @@ export function ProductForm({ initial, productId, mode }: ProductFormProps) {
               onChange={(e) =>
                 setValues((v) => ({
                   ...v,
-                  category: e.target.value as Category,
+                  category: e.target.value,
                 }))
               }
               className="w-full rounded-xl border border-stone-200 px-4 py-3 text-sm outline-none focus:border-[#b76e79]"
             >
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORY_LABELS[c]}
-                </option>
-              ))}
+              {categories.length
+                ? categories.map((c) => (
+                    <option key={c.id} value={c.slug}>
+                      {c.name}
+                    </option>
+                  ))
+                : (
+                    <option value="sarees">Sarees</option>
+                  )}
             </select>
           </div>
           <Input
@@ -241,6 +254,18 @@ export function ProductForm({ initial, productId, mode }: ProductFormProps) {
                 compareAtPrice: e.target.value
                   ? Number(e.target.value)
                   : undefined,
+              }))
+            }
+          />
+          <Input
+            label="Inventory quantity"
+            type="number"
+            min={0}
+            value={values.inventoryQuantity ?? 0}
+            onChange={(e) =>
+              setValues((v) => ({
+                ...v,
+                inventoryQuantity: Number(e.target.value) || 0,
               }))
             }
           />

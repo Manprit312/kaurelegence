@@ -155,6 +155,7 @@ export function buildProductInsert(
     featured?: boolean;
     inStock?: boolean;
     tags?: string[];
+    inventoryQuantity?: number;
   }
 ): ProductInsert {
   return {
@@ -171,5 +172,6 @@ export function buildProductInsert(
     featured: data.featured ?? false,
     in_stock: data.inStock ?? true,
     tags: data.tags ?? [],
+    inventory_quantity: data.inventoryQuantity ?? 0,
   };
 }

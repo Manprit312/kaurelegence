@@ -1,29 +1,46 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Playfair_Display } from "next/font/google";
+import { Outfit, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ConditionalSiteChrome } from "@/components/layout/ConditionalSiteChrome";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { getSiteSetting } from "@/lib/cms/site-settings";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500", "600"],
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Kaurelegence | Luxury Indian Ethnic Wear",
-    template: "%s | Kaurelegence",
-  },
-  description:
-    "Shop curated sarees, lehengas, kurtis, suits and dupattas. Feminine luxury Indian fashion for the modern woman.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const seo = await getSiteSetting("seo");
+    return {
+      title: {
+        default: seo.defaultTitle,
+        template: `%s | ${seo.siteName}`,
+      },
+      description: seo.defaultDescription,
+    };
+  } catch {
+    return {
+      title: {
+        default: "Kaurelegence | Luxury Indian Ethnic Wear",
+        template: "%s | Kaurelegence",
+      },
+      description:
+        "Shop curated sarees, lehengas, kurtis, suits and dupattas.",
+    };
+  }
+}
 
 export default function RootLayout({
   children,
@@ -33,9 +50,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${playfair.variable} ${cormorant.variable} flex min-h-screen flex-col antialiased`}
+        className={`${playfair.variable} ${outfit.variable} flex min-h-screen min-w-0 flex-col antialiased`}
       >
-        <ConditionalSiteChrome>{children}</ConditionalSiteChrome>
+        <ConditionalSiteChrome
+          header={<SiteHeader />}
+          footer={<SiteFooter />}
+        >
+          {children}
+        </ConditionalSiteChrome>
       </body>
     </html>
   );

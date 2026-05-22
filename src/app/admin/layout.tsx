@@ -1,13 +1,9 @@
-import { AdminShell } from "@/components/admin/AdminShell";
-import { requireAdmin } from "@/lib/admin/require-admin";
-
 export const dynamic = "force-dynamic";
 
-export default async function AdminLayout({
+export default function AdminRootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
-  return <AdminShell>{children}</AdminShell>;
+  return children;
 }

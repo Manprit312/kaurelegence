@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getProductById, deleteProduct, updateProduct } from "@/lib/db/products";
-import { getSession } from "@/lib/auth";
+import { isAdminRequest } from "@/lib/admin/api-auth";
 import { productUpdateSchema, formatValidationErrors } from "@/lib/validators";
 import { slugify } from "@/lib/utils";
 
@@ -25,8 +25,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -65,6 +64,9 @@ export async function PATCH(
     if (data.featured !== undefined) row.featured = data.featured;
     if (data.inStock !== undefined) row.in_stock = data.inStock;
     if (data.tags) row.tags = data.tags;
+    if (data.inventoryQuantity !== undefined) {
+      row.inventory_quantity = data.inventoryQuantity;
+    }
 
     const product = await updateProduct(id, row);
     return NextResponse.json({ product });
@@ -78,8 +80,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

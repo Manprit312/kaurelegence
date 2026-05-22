@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { isAdminRequest } from "@/lib/admin/api-auth";
 import { listCustomers } from "@/lib/db/users";
 
 export async function GET() {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

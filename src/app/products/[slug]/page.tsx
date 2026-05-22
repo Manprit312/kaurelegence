@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { AddToCartButton } from "@/components/product/AddToCartButton";
+import { WhatsAppProductInquiry } from "@/components/product/WhatsAppProductInquiry";
 import { fetchProductBySlug } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
 import { CATEGORY_LABELS } from "@/types";
@@ -82,8 +83,17 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             </p>
           ) : null}
 
-          <div className="mt-8">
+          <div className="mt-8 space-y-4">
             <AddToCartButton product={product} />
+            <WhatsAppProductInquiry
+              name={product.name}
+              slug={product.slug}
+              price={product.price}
+              variant="detail"
+            />
+            <p className="text-center text-xs text-[var(--foreground-muted)]">
+              Questions on fit, fabric or delivery? Chat with us on WhatsApp.
+            </p>
           </div>
         </div>
       </div>

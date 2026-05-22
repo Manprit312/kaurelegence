@@ -55,7 +55,8 @@ npm install
 
 1. Open your [Supabase project](https://supabase.com/dashboard/project/nsednoidqxsodnlkcbaf/sql/new).
 2. Run the SQL in `supabase/schema.sql` (creates `users`, `products`, `orders` tables).
-3. Copy **Project URL**, **publishable key**, and **service_role key** (Settings → API).
+3. Run `supabase/cms-schema.sql` (CMS tables) and `supabase/site-visits.sql` (store traffic analytics).
+4. Copy **Project URL**, **publishable key**, and **service_role key** (Settings → API).
 
 ### 3. Environment variables
 
